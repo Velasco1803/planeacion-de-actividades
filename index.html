@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planificador de Estudio Semanal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid #4facfe;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-icon {
+            width: 24px;
+            height: 24px;
+            background: #4facfe;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .goals-container {
+            display: grid;
+            gap: 15px;
+        }
+
+        .goal-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            border: 1px solid #e0e7ff;
+        }
+
+        .goal-item input[type="text"] {
+            flex: 1;
+            margin: 0;
+        }
+
+        .priority-select {
+            width: auto;
+            min-width: 120px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ffa500 100%);
+        }
+
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: 100px repeat(7, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .time-slot {
+            padding: 8px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            background: #f0f0f0;
+            border-radius: 5px;
+        }
+
+        .day-header {
+            padding: 10px;
+            text-align: center;
+            font-weight: 600;
+            background: #4facfe;
+            color: white;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .schedule-cell {
+            min-height: 40px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 5px;
+            background: white;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .schedule-cell:hover {
+            background: #f0f8ff;
+        }
+
+        .schedule-cell.occupied {
+            background: #e8f4fd;
+            border-color: #4facfe;
+        }
+
+        .task-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .task-item:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .task-details {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            font-weight: 600;
+            color: #4facfe;
+        }
+
+        .floating-save {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .floating-save:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 35px rgba(79, 172, 254, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .schedule-grid {
+                grid-template-columns: 80px repeat(7, 1fr);
+                gap: 5px;
+            }
+            
+            .main-content {
+                padding: 15px;
+            }
+            
+            .section {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Mi Planificador de Estudio</h1>
+            <p>Organiza tu semana académica de forma inteligente y efectiva</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Objetivos Académicos -->
+            <div class="section">
+                <h2><span class="section-icon">🎯</span>Objetivos Académicos de la Semana</h2>
+                <div id="goals-container">
+                    <div class="goal-item">
+                        <input type="text" placeholder="Ej: Terminar el capítulo 5 de Matemáticas" id="goal1">
+                        <select class="priority-select" id="priority1">
+                            <option value="alta">Alta</option>
+                            <option value="media">Media</option>
+                            <option value="baja">Baja</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn" onclick="addGoal()">+ Agregar Objetivo</button>
+            </div>
+
+            <!-- Materias Prioritarias -->
+            <div class="section">
+                <h2><span class="section-icon">📖</span>Materias y Prioridades</h2>
+                <div class="form-group">
+                    <label>Materia más importante esta semana:</label>
+                    <input type="text" id="priority-subject" placeholder="Ej: Cálculo Diferencial">
+                </div>
+                <div class="form-group">
+                    <label>Temas específicos a estudiar:</label>
+                    <textarea id="topics" rows="4" placeholder="Lista los temas principales que necesitas revisar..."></textarea>
+                </div>
+            </div>
+
+            <!-- Horario Semanal -->
+            <div class="section">
+                <h2><span class="section-icon">⏰</span>Horario de Estudio</h2>
+                <div class="schedule-grid" id="schedule-grid">
+                    <div class="time-slot">Hora</div>
+                    <div class="day-header">Lun</div>
+                    <div class="day-header">Mar</div>
+                    <div class="day-header">Mié</div>
+                    <div class="day-header">Jue</div>
+                    <div class="day-header">Vie</div>
+                    <div class="day-header">Sáb</div>
+                    <div class="day-header">Dom</div>
+                </div>
+                <button class="btn btn-secondary" onclick="clearSchedule()">Limpiar Horario</button>
+            </div>
+
+            <!-- Lista de Tareas -->
+            <div class="section">
+                <h2><span class="section-icon">✅</span>Lista de Tareas</h2>
+                <div class="form-group">
+                    <input type="text" id="task-input" placeholder="Agregar nueva tarea...">
+                    <button class="btn" onclick="addTask()">+ Agregar Tarea</button>
+                </div>
+                <div id="task-list" class="task-list"></div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                </div>
+                <div class="progress-text" id="progress-text">Progreso: 0% completado</div>
+            </div>
+
+            <!-- Notas y Ajustes -->
+            <div class="section">
+                <h2><span class="section-icon">📝</span>Notas y Ajustes</h2>
+                <div class="form-group">
+                    <label>Reflexiones sobre la semana anterior:</label>
+                    <textarea id="reflections" rows="3" placeholder="¿Qué funcionó bien? ¿Qué mejorar?"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Ajustes para esta semana:</label>
+                    <textarea id="adjustments" rows="3" placeholder="Cambios en el enfoque o metodología..."></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="floating-save" onclick="savePlanner()" title="Guardar Planificador">💾</button>
+
+    <script>
+        let goalCounter = 1;
+        let taskCounter = 0;
+        let tasks = [];
+
+        // Inicializar horario
+        function initSchedule() {
+            const grid = document.getElementById('schedule-grid');
+            const hours = ['8:00', '9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00'];
+            
+            hours.forEach(hour => {
+                const timeSlot = document.createElement('div');
+                timeSlot.className = 'time-slot';
+                timeSlot.textContent = hour;
+                grid.appendChild(timeSlot);
+                
+                for (let day = 0; day < 7; day++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'schedule-cell';
+                    cell.dataset.hour = hour;
+                    cell.dataset.day = day;
+                    cell.onclick = () => toggleScheduleCell(cell);
+                    grid.appendChild(cell);
+                }
+            });
+        }
+
+        function toggleScheduleCell(cell) {
+            if (cell.classList.contains('occupied')) {
+                cell.classList.remove('occupied');
+                cell.textContent = '';
+            } else {
+                const subject = prompt('¿Qué materia estudiarás en este horario?');
+                if (subject) {
+                    cell.classList.add('occupied');
+                    cell.textContent = subject;
+                }
+            }
+        }
+
+        function addGoal() {
+            goalCounter++;
+            const container = document.getElementById('goals-container');
+            const goalItem = document.createElement('div');
+            goalItem.className = 'goal-item';
+            goalItem.innerHTML = `
+                <input type="text" placeholder="Nuevo objetivo académico" id="goal${goalCounter}">
+                <select class="priority-select" id="priority${goalCounter}">
+                    <option value="alta">Alta</option>
+                    <option value="media">Media</option>
+                    <option value="baja">Baja</option>
+                </select>
+                <button class="btn btn-secondary" onclick="removeGoal(this)">Eliminar</button>
+            `;
+            container.appendChild(goalItem);
+        }
+
+        function removeGoal(button) {
+            button.parentElement.remove();
+        }
+
+        function addTask() {
+            const input = document.getElementById('task-input');
+            const taskText = input.value.trim();
+            
+            if (taskText) {
+                const task = {
+                    id: taskCounter++,
+                    text: taskText,
+                    completed: false,
+                    date: new Date().toLocaleDateString()
+                };
+                
+                tasks.push(task);
+                input.value = '';
+                renderTasks();
+                updateProgress();
+            }
+        }
+
+        function renderTasks() {
+            const taskList = document.getElementById('task-list');
+            taskList.innerHTML = '';
+            
+            tasks.forEach(task => {
+                const taskItem = document.createElement('div');
+                taskItem.className = 'task-item';
+                taskItem.innerHTML = `
+                    <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} 
+                           onchange="toggleTask(${task.id})">
+                    <div class="task-content">
+                        <div class="task-title ${task.completed ? 'text-decoration: line-through; opacity: 0.6;' : ''}" 
+                             style="${task.completed ? 'text-decoration: line-through; opacity: 0.6;' : ''}">${task.text}</div>
+                        <div class="task-details">Agregada el ${task.date}</div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="removeTask(${task.id})">Eliminar</button>
+                `;
+                taskList.appendChild(taskItem);
+            });
+        }
+
+        function toggleTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                renderTasks();
+                updateProgress();
+            }
+        }
+
+        function removeTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            renderTasks();
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const completedTasks = tasks.filter(t => t.completed).length;
+            const totalTasks = tasks.length;
+            const percentage = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+            
+            document.getElementById('progress-fill').style.width = percentage + '%';
+            document.getElementById('progress-text').textContent = `Progreso: ${percentage}% completado (${completedTasks}/${totalTasks} tareas)`;
+        }
+
+        function clearSchedule() {
+            if (confirm('¿Estás seguro de que quieres limpiar todo el horario?')) {
+                const cells = document.querySelectorAll('.schedule-cell');
+                cells.forEach(cell => {
+                    cell.classList.remove('occupied');
+                    cell.textContent = '';
+                });
+            }
+        }
+
+        function savePlanner() {
+            const data = {
+                goals: [],
+                prioritySubject: document.getElementById('priority-subject').value,
+                topics: document.getElementById('topics').value,
+                tasks: tasks,
+                reflections: document.getElementById('reflections').value,
+                adjustments: document.getElementById('adjustments').value,
+                schedule: []
+            };
+
+            // Recopilar objetivos
+            for (let i = 1; i <= goalCounter; i++) {
+                const goalElement = document.getElementById(`goal${i}`);
+                const priorityElement = document.getElementById(`priority${i}`);
+                if (goalElement && goalElement.value) {
+                    data.goals.push({
+                        text: goalElement.value,
+                        priority: priorityElement ? priorityElement.value : 'media'
+                    });
+                }
+            }
+
+            // Recopilar horario
+            const scheduleCells = document.querySelectorAll('.schedule-cell.occupied');
+            scheduleCells.forEach(cell => {
+                data.schedule.push({
+                    hour: cell.dataset.hour,
+                    day: cell.dataset.day,
+                    subject: cell.textContent
+                });
+            });
+
+            alert('¡Planificador guardado exitosamente! 🎉\n\nTus datos están listos. En un entorno real, esto se guardaría en tu dispositivo.');
+            console.log('Datos del planificador:', data);
+        }
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            initSchedule();
+            
+            // Agregar listener para Enter en el input de tareas
+            document.getElementById('task-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addTask();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
